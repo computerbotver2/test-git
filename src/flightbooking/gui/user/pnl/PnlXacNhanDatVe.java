@@ -11,6 +11,7 @@ import flightbooking.gui.user.theme.UserTheme;
 import flightbooking.util.SessionContext;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.math.BigDecimal;
 import java.util.List;
@@ -23,22 +24,19 @@ public class PnlXacNhanDatVe extends JPanel {
     private final JTextArea summary = new JTextArea();
     private final JComboBox<String> cbHanhKhach = new JComboBox<>();
     private JButton btnDone;
-
-    private JCheckBox chkUsePoint = new JCheckBox("Dùng điểm");
+    private JCheckBox chkUsePoint = new JCheckBox("Sử dụng điểm tích lũy");
     private JTextField txtDiem = new JTextField("0");
 
     public PnlXacNhanDatVe(AppNavigator nav) {
         this.nav = nav;
 
-        setLayout(new BorderLayout(12,12));
-        setBorder(BorderFactory.createEmptyBorder(16,16,16,16));
+        setLayout(new BorderLayout(0, 0));
         setBackground(UserTheme.BG);
 
         add(buildHeader(), BorderLayout.NORTH);
-        add(buildSummary(), BorderLayout.CENTER);
+        add(buildContent(), BorderLayout.CENTER);
         add(buildActions(), BorderLayout.SOUTH);
 
-        // 🔥 realtime update
         txtDiem.addKeyListener(new java.awt.event.KeyAdapter() {
             public void keyReleased(java.awt.event.KeyEvent e) {
                 updateTongTien();
@@ -49,67 +47,155 @@ public class PnlXacNhanDatVe extends JPanel {
     }
 
     private JComponent buildHeader() {
-        JLabel lb = new JLabel("Xác nhận đặt vé");
-        lb.setFont(lb.getFont().deriveFont(Font.BOLD, 22f));
-        lb.setForeground(UserTheme.PRIMARY);
-        return lb;
+        JPanel p = new JPanel();
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
+        p.setBackground(UserTheme.BG);
+        p.setBorder(new EmptyBorder(30, 30, 20, 30));
+
+        JLabel title = new JLabel("Xác Nhận Đặt Vé");
+        title.setFont(new Font("Segoe UI", Font.BOLD, 26));
+        title.setForeground(new Color(229, 25, 55));
+        title.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel step = new JLabel("BƯỚC 4 CỦA 4 - Kiểm tra và xác nhận");
+        step.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        step.setForeground(new Color(150, 150, 150));
+        step.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        p.add(title);
+        p.add(Box.createVerticalStrut(5));
+        p.add(step);
+
+        return p;
     }
 
-    private JComponent buildSummary() {
+    private JComponent buildContent() {
+        JPanel wrapper = new JPanel(new GridLayout(1, 2, 20, 0));
+        wrapper.setBackground(UserTheme.BG);
+        wrapper.setBorder(new EmptyBorder(20, 30, 0, 30));
+        wrapper.setOpaque(true);
+
+        // Left: Ticket Info
+        JPanel leftPanel = new JPanel(new BorderLayout(0, 15));
+        leftPanel.setOpaque(false);
+
+        JLabel lblPassenger = new JLabel("Chọn Hành Khách:");
+        lblPassenger.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblPassenger.setForeground(new Color(50, 50, 50));
+
+        cbHanhKhach.setPreferredSize(new Dimension(250, 38));
+        cbHanhKhach.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+
+        JPanel passengerPanel = new JPanel(new BorderLayout());
+        passengerPanel.setBackground(UserTheme.CARD);
+        passengerPanel.setBorder(new EmptyBorder(15, 15, 15, 15));
+        passengerPanel.add(lblPassenger, BorderLayout.WEST);
+        passengerPanel.add(cbHanhKhach, BorderLayout.CENTER);
 
         summary.setEditable(false);
         summary.setLineWrap(true);
         summary.setWrapStyleWord(true);
         summary.setBackground(UserTheme.CARD);
-        summary.setBorder(BorderFactory.createEmptyBorder(16,16,16,16));
-        summary.setText("Đang tải thông tin vé...");
+        summary.setBorder(new EmptyBorder(15, 15, 15, 15));
+        summary.setText("Đang tải thông tin...");
+        summary.setFont(new Font("Segoe UI", Font.PLAIN, 12));
 
-        JPanel wrapper = new JPanel(new BorderLayout());
-        wrapper.setBackground(UserTheme.BG);
+        leftPanel.add(passengerPanel, BorderLayout.NORTH);
+        leftPanel.add(new JScrollPane(summary), BorderLayout.CENTER);
 
-        wrapper.add(cbHanhKhach, BorderLayout.NORTH);
-        wrapper.add(new JScrollPane(summary), BorderLayout.CENTER);
+        // Right: Price & Points
+        JPanel rightPanel = new JPanel();
+        rightPanel.setLayout(new BoxLayout(rightPanel, BoxLayout.Y_AXIS));
+        rightPanel.setBackground(UserTheme.CARD);
+        rightPanel.setBorder(new EmptyBorder(20, 25, 20, 25));
 
-        JPanel pointPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        pointPanel.setBackground(UserTheme.CARD);
+        JLabel lblPrice = new JLabel("Tổng Giá Vé");
+        lblPrice.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        lblPrice.setForeground(new Color(229, 25, 55));
+        lblPrice.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        pointPanel.add(chkUsePoint);
-        pointPanel.add(new JLabel("Số điểm:"));
-        txtDiem.setPreferredSize(new Dimension(80, 30));
-        pointPanel.add(txtDiem);
+        btnDone = new JButton("HOÀN TẤT ĐẶT VÉ");
+        btnDone.setMaximumSize(new Dimension(Integer.MAX_VALUE, 50));
+        btnDone.setBackground(new Color(229, 25, 55));
+        btnDone.setForeground(Color.WHITE);
+        btnDone.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        btnDone.setFocusPainted(false);
+        btnDone.setBorder(new EmptyBorder(0, 0, 0, 0));
+        btnDone.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnDone.setAlignmentX(Component.LEFT_ALIGNMENT);
+        btnDone.addActionListener(e -> datVe());
 
-        wrapper.add(pointPanel, BorderLayout.SOUTH);
+        JPanel pointPanel = new JPanel();
+        pointPanel.setLayout(new BoxLayout(pointPanel, BoxLayout.Y_AXIS));
+        pointPanel.setOpaque(false);
+        pointPanel.setBorder(BorderFactory.createTitledBorder(
+            BorderFactory.createLineBorder(new Color(220, 220, 220), 1),
+            "SỬ DỤNG ĐIỂM TÍCH LŨY",
+            javax.swing.border.TitledBorder.LEFT,
+            javax.swing.border.TitledBorder.TOP,
+            new Font("Segoe UI", Font.BOLD, 11)
+        ));
+
+        JPanel checkPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        checkPanel.setOpaque(false);
+        checkPanel.add(chkUsePoint);
+
+        JPanel diemPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 5));
+        diemPanel.setOpaque(false);
+        diemPanel.add(new JLabel("Số điểm:"));
+        txtDiem.setPreferredSize(new Dimension(100, 30));
+        diemPanel.add(txtDiem);
+
+        pointPanel.add(checkPanel);
+        pointPanel.add(diemPanel);
+
+        rightPanel.add(lblPrice);
+        rightPanel.add(Box.createVerticalStrut(15));
+        rightPanel.add(pointPanel);
+        rightPanel.add(Box.createVerticalStrut(20));
+        rightPanel.add(btnDone);
+
+        wrapper.add(leftPanel);
+        wrapper.add(rightPanel);
 
         return wrapper;
     }
 
     private JComponent buildActions() {
-        JPanel p = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        p.setOpaque(false);
+        JPanel p = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 20));
+        p.setBackground(UserTheme.BG);
 
-        JButton back = ghostButton("← Quay lại");
-        JButton addMore = ghostButton("+ Thêm vé");
-        btnDone = primaryButton("Hoàn tất");
+        JButton back = createButton("← Quay Lại", new Color(240, 240, 240), new Color(16, 36, 105));
+        JButton addMore = createButton("+ Thêm Vé", new Color(240, 240, 240), new Color(16, 36, 105));
 
         back.addActionListener(e -> {
-    nav.show("HANH_KHACH");
+            nav.show("HANH_KHACH");
+            Component comp = nav.get("HANH_KHACH");
+            if (comp instanceof PnlThongTinHanhKhach) {
+                ((PnlThongTinHanhKhach) comp).reload();
+            }
+        });
 
-    Component comp = nav.get("HANH_KHACH");
-    if (comp instanceof PnlThongTinHanhKhach) {
-        ((PnlThongTinHanhKhach) comp).reload();
-    }
-});
         addMore.addActionListener(e -> {
-    TempVeStore.setCurrentIndex(-1); // tạo vé mới
-    nav.show("CHON_GHE");
-});
-        btnDone.addActionListener(e -> datVe());
+            TempVeStore.setCurrentIndex(-1);
+            nav.show("CHON_GHE");
+        });
 
         p.add(back);
         p.add(addMore);
-        p.add(btnDone);
-
         return p;
+    }
+
+    private JButton createButton(String text, Color bg, Color fg) {
+        JButton b = new JButton(text);
+        b.setPreferredSize(new Dimension(140, 42));
+        b.setBackground(bg);
+        b.setForeground(fg);
+        b.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        b.setFocusPainted(false);
+        b.setBorder(BorderFactory.createLineBorder(fg, 1));
+        b.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        return b;
     }
 
     private void datVe() {
@@ -122,9 +208,7 @@ public class PnlXacNhanDatVe extends JPanel {
             Integer khachHangId = SessionContext.getCurrentUserId();
             if (khachHangId == null) throw new RuntimeException("Bạn chưa đăng nhập.");
 
-            // 🔥 lấy điểm user nhập
             int diemSuDung = 0;
-
             if (chkUsePoint.isSelected()) {
                 try {
                     diemSuDung = Integer.parseInt(txtDiem.getText());
@@ -133,23 +217,14 @@ public class PnlXacNhanDatVe extends JPanel {
                 }
             }
 
-            datVeBUS.datVe(
-                    khachHangId,
-                    null,
-                    chuyenBayId,
-                    items,
-                    "online",
-                    diemSuDung
-            );
+            datVeBUS.datVe(khachHangId, null, chuyenBayId, items, "online", diemSuDung);
 
-            JOptionPane.showMessageDialog(this, "Đặt vé thành công!");
+            JOptionPane.showMessageDialog(this, "✓ Đặt vé thành công!");
 
-            // reload user
             KhachHangBUS bus = new KhachHangBUS();
             KhachHangDTO user = bus.getByUsername(SessionContext.getCurrentUsername());
             SessionContext.setCurrentUser(user);
 
-            // reset flow
             TempVeStore.clear();
             PnlChonGhe.GHE_ID_DANG_CHON = null;
             PnlThongTinHanhKhach.HO_TEN = "";
@@ -158,81 +233,50 @@ public class PnlXacNhanDatVe extends JPanel {
             nav.show("TIM_CHUYEN");
 
         } catch (Exception ex) {
-            JOptionPane.showMessageDialog(this, "Đặt vé thất bại: " + ex.getMessage());
+            JOptionPane.showMessageDialog(this, "✗ Đặt vé thất bại: " + ex.getMessage());
         }
-    }
-
-    private JButton primaryButton(String text) {
-        JButton b = new JButton(text);
-        b.setBackground(UserTheme.PRIMARY);
-        b.setForeground(Color.WHITE);
-        b.setFocusPainted(false);
-        b.setBorder(BorderFactory.createEmptyBorder(10,16,10,16));
-        return b;
-    }
-
-    private JButton ghostButton(String text) {
-        JButton b = new JButton(text);
-        b.setBackground(UserTheme.CARD);
-        b.setForeground(UserTheme.ACCENT);
-        b.setFocusPainted(false);
-        b.setBorder(BorderFactory.createLineBorder(UserTheme.ACCENT));
-        b.setPreferredSize(new Dimension(120, 36));
-        return b;
     }
 
     public void reload() {
+        int chuyenBayId = PnlKetQuaChuyenBay.CHUYEN_BAY_ID_CHON;
+        List<DatVeBUS.ThongTinHanhKhachVaGhe> ds = TempVeStore.getAll();
 
-    int chuyenBayId = PnlKetQuaChuyenBay.CHUYEN_BAY_ID_CHON;
-    List<DatVeBUS.ThongTinHanhKhachVaGhe> ds = TempVeStore.getAll();
-
-    if (chuyenBayId <= 0 || ds.isEmpty()) {
-        summary.setText("❌ Thiếu dữ liệu.");
-        return;
-    }
-
-    cbHanhKhach.removeAllItems();
-
-    int index = 1;
-    for (DatVeBUS.ThongTinHanhKhachVaGhe it : ds) {
-        cbHanhKhach.addItem("Hành khách " + index++);
-    }
-
-    cbHanhKhach.addActionListener(e -> {
-        int selected = cbHanhKhach.getSelectedIndex();
-
-        if (selected >= 0 && selected < ds.size()) {
-
-            // 🔥 QUAN TRỌNG
-            TempVeStore.setCurrentIndex(selected);
-
-            showSingle(ds.get(selected));
+        if (chuyenBayId <= 0 || ds.isEmpty()) {
+            summary.setText("❌ Thiếu dữ liệu.");
+            return;
         }
-    });
 
-    // 🔥 auto chọn current nếu có
-    if (TempVeStore.CURRENT_INDEX >= 0) {
-        cbHanhKhach.setSelectedIndex(TempVeStore.CURRENT_INDEX);
-    } else {
-        TempVeStore.setCurrentIndex(0);
-        cbHanhKhach.setSelectedIndex(0);
+        cbHanhKhach.removeAllItems();
+
+        int index = 1;
+        for (DatVeBUS.ThongTinHanhKhachVaGhe it : ds) {
+            cbHanhKhach.addItem("Hành khách " + index++);
+        }
+
+        cbHanhKhach.addActionListener(e -> {
+            int selected = cbHanhKhach.getSelectedIndex();
+            if (selected >= 0 && selected < ds.size()) {
+                TempVeStore.setCurrentIndex(selected);
+                showSingle(ds.get(selected));
+            }
+        });
+
+        if (TempVeStore.CURRENT_INDEX >= 0) {
+            cbHanhKhach.setSelectedIndex(TempVeStore.CURRENT_INDEX);
+        } else {
+            TempVeStore.setCurrentIndex(0);
+            cbHanhKhach.setSelectedIndex(0);
+        }
+
+        showSingle(ds.get(cbHanhKhach.getSelectedIndex()));
+        updateTongTien();
     }
-
-    showSingle(ds.get(cbHanhKhach.getSelectedIndex()));
-    updateTongTien();
-}
 
     private void showSingle(DatVeBUS.ThongTinHanhKhachVaGhe it) {
-
         int chuyenBayId = PnlKetQuaChuyenBay.CHUYEN_BAY_ID_CHON;
         ThongTinVeBUS bus = new ThongTinVeBUS();
 
-        ThongTinVeDTO t = bus.getFullInfo(
-                chuyenBayId,
-                it.getGheId(),
-                it.getHanhKhach().getHoTen(),
-                it.getHanhKhach().getSoGiayTo()
-        );
+        ThongTinVeDTO t = bus.getFullInfo(chuyenBayId, it.getGheId(), it.getHanhKhach().getHoTen(), it.getHanhKhach().getSoGiayTo());
 
         if (t == null) {
             summary.setText("Không có dữ liệu");
@@ -240,41 +284,36 @@ public class PnlXacNhanDatVe extends JPanel {
         }
 
         summary.setText(
-                "===== VÉ =====\n\n" +
-                "Hành khách: " + t.getHoTen() + "\n" +
-                "Giấy tờ: " + t.getSoGiayTo() + "\n\n" +
-                "Tuyến: " + t.getSanBayDi() + " → " + t.getSanBayDen() + "\n" +
-                "Khởi hành: " + t.getGioKhoiHanh() + "\n\n" +
-                "Máy bay: " + t.getTenMayBay() + " - " + t.getKieuMayBay() + "\n\n" +
-                "Ghế: " + t.getTenGhe() + "\n" +
-                "Hạng: " + t.getHangGhe()
+                "========== CHI TIẾT VÉ ==========\n\n" +
+                "👤 Hành khách: " + t.getHoTen() + "\n" +
+                "📄 Giấy tờ: " + t.getSoGiayTo() + "\n\n" +
+                "✈️  Tuyến: " + t.getSanBayDi() + " → " + t.getSanBayDen() + "\n" +
+                "🕐 Khởi hành: " + t.getGioKhoiHanh() + "\n\n" +
+                "🛫 Máy bay: " + t.getTenMayBay() + " (" + t.getKieuMayBay() + ")\n" +
+                "💺 Ghế: " + t.getTenGhe() + "\n" +
+                "🎫 Hạng: " + t.getHangGhe()
         );
     }
 
     private void updateTongTien() {
-
         if (btnDone == null) return;
 
         int chuyenBayId = PnlKetQuaChuyenBay.CHUYEN_BAY_ID_CHON;
         List<DatVeBUS.ThongTinHanhKhachVaGhe> items = TempVeStore.getAll();
 
         if (items.isEmpty()) {
-            btnDone.setText("Hoàn tất");
+            btnDone.setText("HOÀN TẤT ĐẶT VÉ");
             return;
         }
 
         BigDecimal tong = BigDecimal.ZERO;
-
         for (DatVeBUS.ThongTinHanhKhachVaGhe it : items) {
             tong = tong.add(datVeBUS.tinhGiaGhe(chuyenBayId, it.getGheId()));
         }
 
         Integer userId = SessionContext.getCurrentUserId();
-
         if (userId != null && chkUsePoint.isSelected()) {
-
             int diemSuDung = 0;
-
             try {
                 diemSuDung = Integer.parseInt(txtDiem.getText());
             } catch (Exception e) {
@@ -282,19 +321,17 @@ public class PnlXacNhanDatVe extends JPanel {
             }
 
             int diemHienTai = new KhachHangBUS().getDiem(userId);
-
             if (diemSuDung > diemHienTai) {
                 diemSuDung = diemHienTai;
             }
 
             BigDecimal giam = BigDecimal.valueOf(diemSuDung * 10);
             tong = tong.subtract(giam);
-
             if (tong.compareTo(BigDecimal.ZERO) < 0) {
                 tong = BigDecimal.ZERO;
             }
         }
 
-        btnDone.setText("Hoàn tất (" + tong + " VND)");
+        btnDone.setText(String.format("HOÀN TẤT (%.0f VND)", tong.doubleValue()));
     }
 }

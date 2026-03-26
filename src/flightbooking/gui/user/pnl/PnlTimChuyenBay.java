@@ -6,6 +6,7 @@ import flightbooking.gui.user.common.AppNavigator;
 import flightbooking.gui.user.theme.UserTheme;
 
 import javax.swing.*;
+import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.util.List;
 
@@ -16,7 +17,7 @@ public class PnlTimChuyenBay extends JPanel {
 
     private final JComboBox<Item> cbDi = new JComboBox<>();
     private final JComboBox<Item> cbDen = new JComboBox<>();
-    private final JTextField txtNgay = new JTextField("2026-02-05"); // demo
+    private final JTextField txtNgay = new JTextField("2026-02-05");
 
     public static int SANBAY_DI_ID = -1;
     public static int SANBAY_DEN_ID = -1;
@@ -24,78 +25,132 @@ public class PnlTimChuyenBay extends JPanel {
 
     public PnlTimChuyenBay(AppNavigator nav) {
         this.nav = nav;
-        setLayout(new BorderLayout(12, 12));
-        setBorder(BorderFactory.createEmptyBorder(16,16,16,16));
+        setLayout(new BorderLayout(0, 0));
         setBackground(UserTheme.BG);
 
-        add(buildCard(), BorderLayout.NORTH);
-        add(buildHero(), BorderLayout.CENTER);
+        add(buildTop(), BorderLayout.NORTH);
+        add(buildCenter(), BorderLayout.CENTER);
 
         loadSanBay();
     }
 
-    private JComponent buildHero() {
-        JPanel p = new JPanel(new BorderLayout());
-        p.setOpaque(false);
+    private JComponent buildTop() {
+        JPanel top = new JPanel();
+        top.setLayout(new BoxLayout(top, BoxLayout.Y_AXIS));
+        top.setBackground(UserTheme.BG);
+        top.setBorder(new EmptyBorder(30, 30, 20, 30));
 
-        JLabel title = new JLabel("Tìm chuyến bay");
-        title.setFont(title.getFont().deriveFont(Font.BOLD, 26f));
-        title.setForeground(UserTheme.PRIMARY);
+        JLabel title = new JLabel("Tìm Chuyến Bay");
+        title.setFont(new Font("Segoe UI", Font.BOLD, 28));
+        title.setForeground(new Color(229, 25, 55));
+        title.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel sub = new JLabel("Chọn điểm đi, điểm đến và ngày bay");
-        sub.setForeground(UserTheme.ACCENT);
+        JLabel subtitle = new JLabel("Khám phá hàng ngàn chuyến bay tuyệt vời");
+        subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        subtitle.setForeground(new Color(100, 100, 100));
+        subtitle.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JPanel top = new JPanel(new GridLayout(2,1));
-        top.setOpaque(false);
         top.add(title);
-        top.add(sub);
+        top.add(Box.createVerticalStrut(8));
+        top.add(subtitle);
+        top.add(Box.createVerticalStrut(25));
 
-        p.add(top, BorderLayout.NORTH);
-        return p;
-    }
-
-    private JPanel buildCard() {
-        JPanel card = new JPanel(new GridLayout(3, 2, 12, 12));
+        // Search Card
+        JPanel card = new JPanel();
+        card.setLayout(new GridBagLayout());
         card.setBackground(UserTheme.CARD);
-        card.setBorder(BorderFactory.createEmptyBorder(16,16,16,16));
+        card.setBorder(new EmptyBorder(25, 30, 25, 30));
 
-        card.add(label("Sân bay đi"));
-        card.add(cbDi);
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.insets = new Insets(0, 10, 0, 10);
 
-        card.add(label("Sân bay đến"));
-        card.add(cbDen);
+        // Departure
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.weightx = 0.3;
+        JLabel lblDi = new JLabel("SÂN BAY ĐI");
+        lblDi.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        lblDi.setForeground(new Color(16, 36, 105));
+        card.add(lblDi, gbc);
 
-        card.add(label("Ngày bay (yyyy-MM-dd)"));
-        card.add(txtNgay);
+        cbDi.setPreferredSize(new Dimension(150, 38));
+        cbDi.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        gbc.gridy = 1;
+        card.add(cbDi, gbc);
 
-        JButton btn = primaryButton("Tìm chuyến");
-        btn.addActionListener(e -> timChuyen());
+        // Destination
+        gbc.gridx = 1;
+        gbc.gridy = 0;
+        JLabel lblDen = new JLabel("SÂN BAY ĐẾN");
+        lblDen.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        lblDen.setForeground(new Color(16, 36, 105));
+        card.add(lblDen, gbc);
 
-        JPanel wrap = new JPanel(new BorderLayout(12,12));
-        wrap.setOpaque(false);
-        wrap.add(card, BorderLayout.CENTER);
+        cbDen.setPreferredSize(new Dimension(150, 38));
+        cbDen.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        gbc.gridy = 1;
+        card.add(cbDen, gbc);
 
-        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        actions.setOpaque(false);
-        actions.add(btn);
+        // Date
+        gbc.gridx = 2;
+        gbc.gridy = 0;
+        JLabel lblDate = new JLabel("NGÀY BAY");
+        lblDate.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        lblDate.setForeground(new Color(16, 36, 105));
+        card.add(lblDate, gbc);
 
-        wrap.add(actions, BorderLayout.SOUTH);
-        return wrap;
+        txtNgay.setPreferredSize(new Dimension(150, 38));
+        txtNgay.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        txtNgay.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(new Color(220, 220, 220), 1),
+            new EmptyBorder(8, 10, 8, 10)
+        ));
+        gbc.gridy = 1;
+        card.add(txtNgay, gbc);
+
+        // Search Button
+        gbc.gridx = 3;
+        gbc.gridy = 1;
+        gbc.weightx = 0.1;
+        JButton btnSearch = new JButton("TÌM");
+        btnSearch.setPreferredSize(new Dimension(100, 38));
+        btnSearch.setBackground(new Color(229, 25, 55));
+        btnSearch.setForeground(Color.WHITE);
+        btnSearch.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        btnSearch.setFocusPainted(false);
+        btnSearch.setBorder(new EmptyBorder(0, 0, 0, 0));
+        btnSearch.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnSearch.addActionListener(e -> timChuyen());
+        card.add(btnSearch, gbc);
+
+        top.add(card);
+        return top;
     }
 
-    private JLabel label(String s) {
-        JLabel lb = new JLabel(s);
-        lb.setForeground(UserTheme.ACCENT);
-        return lb;
-    }
+    private JComponent buildCenter() {
+        JPanel center = new JPanel();
+        center.setLayout(new BorderLayout());
+        center.setBackground(UserTheme.BG);
+        center.setBorder(new EmptyBorder(30, 30, 30, 30));
 
-    private JButton primaryButton(String text) {
-        JButton b = new JButton(text);
-        b.setBackground(UserTheme.PRIMARY);
-        b.setForeground(Color.WHITE);
-        b.setFocusPainted(false);
-        b.setBorder(BorderFactory.createEmptyBorder(10,16,10,16));
-        return b;
+        JLabel title = new JLabel("Chuyến Bay Nổi Bật");
+        title.setFont(new Font("Segoe UI", Font.BOLD, 20));
+        title.setForeground(new Color(229, 25, 55));
+
+        JLabel subtitle = new JLabel("Những chuyến bay được yêu thích nhất");
+        subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        subtitle.setForeground(new Color(100, 100, 100));
+
+        JPanel titlePanel = new JPanel();
+        titlePanel.setLayout(new BoxLayout(titlePanel, BoxLayout.Y_AXIS));
+        titlePanel.setOpaque(false);
+        titlePanel.add(title);
+        titlePanel.add(Box.createVerticalStrut(5));
+        titlePanel.add(subtitle);
+
+        center.add(titlePanel, BorderLayout.NORTH);
+        return center;
     }
 
     private void loadSanBay() {
@@ -125,20 +180,24 @@ public class PnlTimChuyenBay extends JPanel {
         NGAY = ngay;
 
         nav.show("KQ_CHUYEN");
-
-// ép reload lại bảng
-Component comp = nav.get("KQ_CHUYEN");
-if (comp instanceof PnlKetQuaChuyenBay) {
-    ((PnlKetQuaChuyenBay) comp).reload();
-}
-
+        Component comp = nav.get("KQ_CHUYEN");
+        if (comp instanceof PnlKetQuaChuyenBay) {
+            ((PnlKetQuaChuyenBay) comp).reload();
+        }
     }
 
     private static class Item {
         final int id;
         final String text;
 
-        Item(int id, String text) { this.id = id; this.text = text; }
-        @Override public String toString() { return text; }
+        Item(int id, String text) {
+            this.id = id;
+            this.text = text;
+        }
+
+        @Override
+        public String toString() {
+            return text;
+        }
     }
 }
